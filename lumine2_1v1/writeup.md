@@ -37,11 +37,20 @@ Lumine2 --own trainer, 4,000 + 1,000 LoRA steps--> runT-merged --Halo 1.3.0 SFT,
 
 ## Results
 
-Held-out sessions (never trained on), teacher-forced greedy argmax, same settings for both models, seeds 0, 1, 2.
+Held-out sessions (never trained on), teacher-forced greedy argmax, same settings for every model, seed 0.
 
 {{CHART}}
 
-{{TABLE}}
+| model | token acc [95% CI] | Q aim median px [95% CI] | Q within 50 px | exact steps | exact, still steps | exact, moving steps |
+|---|---|---|---|---|---|---|
+| LumineResearch/Lumine2 (base) | 69.53% [69.17, 69.67] | 179 [133, 223] | 20% | 0.9% | 4.9% | 0.0% |
+| Avaterd/lumine2-1v1-runT-merged (start of the Halo stage, trained without Halo) | 82.28% [82.02, 82.53] | 90 [73, 112] | 36% | 11.4% | 58.7% | 0.6% |
+| Halo-trained (ours) | 83.10% [82.84, 83.37] | 73 [59, 92] | 40% | 13.6% | 70.7% | 0.7% |
+
+Uncertainty: the eval is deterministic, so the intervals are 95% row-bootstrap intervals (2,000 resamples of the 517
+rows, `lumine2_1v1/boot_ci.py`). Two caveats. The Q aim intervals of the last two rows overlap, so the Q aim gain
+from the Halo stage is not certain. The held-out split is only 2 game sessions, so these intervals are narrower than
+the real uncertainty.
 
 Token accuracy: share of action tokens predicted right. Q aim: distance between the predicted and the labelled
 skillshot target. Exact steps: every action token of a step right.
@@ -67,7 +76,8 @@ What a judge can rerun:
 
 - The eval: `bash lumine2_1v1/eval.sh 0` from a clean clone with no token. It uses public models and the public
   held-out split (517 rows from 2 sessions) and needs no game server. It is teacher-forced greedy argmax, so it is
-  deterministic: every seed gives the same numbers. We report seed 0.
+  deterministic: every seed gives the same numbers. We report seed 0 with row-bootstrap intervals
+  (`python lumine2_1v1/boot_ci.py DUMP base model` on the eval's `--dump` file).
 - The training: `bash lumine2_1v1/train_halo.sh` with `lumine2_1v1/halo/stage.yaml` (Halo 1.3.0 SFT, 800 steps, LoRA
   r 64, lr 1e-4, seed 0), from the public base Avaterd/lumine2-1v1-runT-merged and the public `trainAQ` rows.
 

@@ -25,10 +25,8 @@ Lumine2's action text: a relative mouse move, mouse buttons and keys.
 
 ## What is in this repo
 
-The root holds the final model: Avaterd/lumine2-1v1-runT-merged with the Halo SFT adapter of step 800 merged in
-(full weights, about 19 GB, with Lumine2's `mtp.*` head in `model-extra-lumine.safetensors`). The folder
-`interim-adapter-step400/` is an earlier snapshot of the same run (LoRA adapter at step 400); it is not the submitted
-model. Result numbers for the final model are pending.
+The full final model: Avaterd/lumine2-1v1-runT-merged with the Halo SFT adapter of step 800 merged in (about 19 GB,
+with Lumine2's `mtp.*` head in `model-extra-lumine.safetensors`).
 
 ## Training
 
@@ -53,11 +51,16 @@ Hardware: one Lambda GH200 (one H100-class 96 GB GPU, arm64). The Halo image is 
 
 Teacher-forced on held-out sessions s030 and s031 (517 rows, 8,272 steps), never trained on.
 
-| model | token acc | Q aim median px | Q within 50 px | exact steps | exact, still steps | exact, moving steps |
+| model | token acc [95% CI] | Q aim median px [95% CI] | Q within 50 px | exact steps | exact, still steps | exact, moving steps |
 |---|---|---|---|---|---|---|
-| LumineResearch/Lumine2 (base) | 69.53% | 179 | 20% | 0.9% | 4.9% | 0.0% |
-| Avaterd/lumine2-1v1-runT-merged (start of the Halo stage, trained without Halo) | 82.28% | 90 | 36% | 11.4% | 58.7% | 0.6% |
-| this model (final, step 800) | pending | pending | pending | pending | pending | pending |
+| LumineResearch/Lumine2 (base) | 69.53% [69.17, 69.67] | 179 [133, 223] | 20% | 0.9% | 4.9% | 0.0% |
+| Avaterd/lumine2-1v1-runT-merged (start of the Halo stage, trained without Halo) | 82.28% [82.02, 82.53] | 90 [73, 112] | 36% | 11.4% | 58.7% | 0.6% |
+| this model | 83.10% [82.84, 83.37] | 73 [59, 92] | 40% | 13.6% | 70.7% | 0.7% |
+
+Uncertainty: the eval is deterministic, so the intervals are 95% row-bootstrap intervals (2,000 resamples of the 517
+rows, `lumine2_1v1/boot_ci.py`). Two caveats. The Q aim intervals of the last two rows overlap, so the Q aim gain
+from the Halo stage is not certain. The held-out split is only 2 game sessions, so these intervals are narrower than
+the real uncertainty.
 
 Reproduce: `bash lumine2_1v1/eval.sh 0`
 

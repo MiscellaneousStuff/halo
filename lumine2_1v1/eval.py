@@ -111,6 +111,7 @@ def main():
     ap.add_argument("--row-stride", type=int, default=1, help="score every k-th row (time budget)")
     ap.add_argument("--seed", type=int, default=0, help="with --row-stride K, scores rows n with n %% K == seed %% K; "
                     "the full split (K = 1) gives the same numbers for every seed: teacher-forced argmax has no sampling")
+    ap.add_argument("--device", default="cuda", help="cuda (default, as measured) or cpu (slow; for a smoke test without a GPU)")
     ap.add_argument("--limit", type=int, default=0); ap.add_argument("--out", help="write the results as JSON here")
     ap.add_argument("--exclude", help="a file of row ids to leave out (e.g. overlap.py --list: rows with a near-duplicate train frame)")
     ap.add_argument("--dump", help="write every step's label and predictions as JSON lines here")
@@ -120,14 +121,14 @@ def main():
     from PIL import Image
     from transformers import AutoModelForImageTextToText, AutoProcessor
     proc = AutoProcessor.from_pretrained(a.base); tok = proc.tokenizer
-    model = AutoModelForImageTextToText.from_pretrained(a.base, dtype=torch.bfloat16).to("cuda").eval()
+    model = AutoModelForImageTextToText.from_pretrained(a.base, dtype=torch.bfloat16).to(a.device).eval()
     model.requires_grad_(False); fast_patch_embed(model)
     if a.adapter and a.model: raise SystemExit("give --adapter or --model, not both")
     lora = load_adapter(model, a.adapter) if a.adapter else []
     models = {"base": model}
     if lora: models["adapter"] = model                      # the same weights with the LoRA switched on
     if a.model:                                             # a full checkpoint (e.g. stages merged): its own vision tower too
-        m2 = AutoModelForImageTextToText.from_pretrained(a.model, dtype=torch.bfloat16).to("cuda").eval()
+        m2 = AutoModelForImageTextToText.from_pretrained(a.model, dtype=torch.bfloat16).to(a.device).eval()
         m2.requires_grad_(False); fast_patch_embed(m2); models["model"] = m2
     names = list(models)
     act, ths, end, pad = (tok.convert_tokens_to_ids(x) for x in (ACTION_START, THOUGHT_START, IM_END, IMAGE_PAD))
@@ -147,11 +148,11 @@ def main():
                 imgs = [Image.open(BytesIO(im["bytes"])).convert("RGB") for im in row["images"]]
                 text = proc.apply_chat_template(msgs, tokenize=False, add_generation_prompt=False)
                 enc = proc(text=[text], images=imgs, return_tensors="pt")
-                ids = enc["input_ids"].to("cuda"); grid = enc["image_grid_thw"].to("cuda")
+                ids = enc["input_ids"].to(a.device); grid = enc["image_grid_thw"].to(a.device)
                 attn = torch.ones_like(ids); inputs = {}
                 for mm in {id(x): x for x in models.values()}.values():   # one vision pass per distinct model
                     c = mm.model
-                    f = c.get_image_features(enc["pixel_values"].to("cuda"), grid, return_dict=True).pooler_output
+                    f = c.get_image_features(enc["pixel_values"].to(a.device), grid, return_dict=True).pooler_output
                     f = torch.cat(list(f)) if isinstance(f, (tuple, list)) else f.reshape(-1, f.shape[-1])
                     emb = c.get_input_embeddings()(ids)
                     emb = emb.masked_scatter((ids == pad).unsqueeze(-1), f.to(emb.dtype))
@@ -166,7 +167,7 @@ def main():
                     if on: lab.append(i); step_of.append(k)
                     if on and t == end: on = False
                 assert k + 1 == len(steps), (k + 1, len(steps))
-                lab_t = torch.tensor(lab, device="cuda"); step_t = torch.tensor(step_of, device="cuda"); target = ids[0, lab_t]
+                lab_t = torch.tensor(lab, device=a.device); step_t = torch.tensor(step_of, device=a.device); target = ids[0, lab_t]
                 preds = {}
                 for m in names:
                     for l in lora: l.on = (m == "adapter")

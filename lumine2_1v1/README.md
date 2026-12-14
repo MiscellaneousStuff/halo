@@ -11,6 +11,7 @@ The submission:
 | `halo/stage.yaml` | the Halo config of the submitted run: LoRA r 64 / alpha 64 on the language model, 800 steps on trainAQ |
 | `train_halo.sh` | the Halo stage and the merge: `bash lumine2_1v1/train_halo.sh` |
 | `eval.sh`, `eval.py` | the one eval command: base Lumine2 vs the trained model, teacher-forced, held-out split: `bash lumine2_1v1/eval.sh 0` |
+| `boot_ci.py` | 95% row-bootstrap intervals from the eval's `--dump` file |
 | `convert.py` | recorded episodes -> Halo VLM rows (16 frames + Lumine2 action text per row, aim metadata) |
 | `overlap.py` | train / eval overlap: sessions, exact frame duplicates, nearest-frame pixel distance |
 | `prompts/` | Lumine2's system prompt (Chinese) and its mode endings, as used in every row |

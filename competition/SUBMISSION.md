@@ -28,17 +28,23 @@ Teacher-forced greedy argmax, 1x GH200 (one H100-class 96 GB GPU), bf16, seed 0,
 (517 rows, 8,272 steps), never trained on. Headline: action-token accuracy. Q aim is the median distance between the
 predicted and the labelled skillshot target. The full split is deterministic, so every seed gives the same numbers.
 
-| model | trained with | token accuracy | Q aim median |
+| model | trained with | token accuracy [95% CI] | Q aim median [95% CI] |
 |---|---|---|---|
-| LumineResearch/Lumine2 (baseline) | - | 69.53% | 179 px |
-| Avaterd/lumine2-1v1-runT-merged (start of the Halo stage) | our own trainer | 82.28% | 90 px |
-| Avaterd/lumine2-1v1-halo (ours) | + Halo 1.3.0, 800 steps | pending | pending |
+| LumineResearch/Lumine2 (baseline) | - | 69.53% [69.17, 69.67] | 179 px [133, 223] |
+| Avaterd/lumine2-1v1-runT-merged (start of the Halo stage) | our own trainer | 82.28% [82.02, 82.53] | 90 px [73, 112] |
+| Avaterd/lumine2-1v1-halo (ours) | + Halo 1.3.0, 800 steps | 83.10% [82.84, 83.37] | 73 px [59, 92] |
 
 The baseline in the manifest is the original Lumine2. The second row is not a Halo result: it shows what the Halo
 stage started from, so the Halo stage's own gain is the third row against the second.
 
-Pending, to be filled in a later commit (no estimates here): the held-out result of the final step-800 model with
-row-bootstrap confidence intervals; the measured time of the final eval run; a table of short live games.
+Uncertainty: the eval is deterministic, so the intervals are 95% row-bootstrap intervals (2,000 resamples of the 517
+rows, `lumine2_1v1/boot_ci.py`). Two caveats. The Q aim intervals of the last two rows overlap, so the Q aim gain
+from the Halo stage is not certain. The held-out split is only 2 game sessions, so these intervals are narrower than
+the real uncertainty.
+
+How often measured: the baseline 5 full runs with identical numbers; run T merged 3 full runs, identical; our model 1 full run so far, 2 more are running.
+
+Pending: a table of short live games.
 
 ## How to reproduce
 
@@ -55,7 +61,7 @@ Nothing is sampled, so temperature and top_p do not apply (equivalent to tempera
 (Lumine2's Instant-mode prompt, thinking budget 0). The full split gives the same numbers for every seed.
 
 Time: about 17 minutes per run (base + ours, full held-out split, one seed) on one GH200 (one H100-class 96 GB GPU),
-so about 51 minutes for 3 seeds, under the 2-hour limit. The time comes from an earlier run of the same eval; the final run's time is pending. If time is short,
+so about 51 minutes for 3 seeds, under the 2-hour limit. The final run took 34.5 minutes because a second eval shared the GPU. If time is short,
 `bash lumine2_1v1/eval.sh SEED MODEL K` scores every K-th row (picked by the seed) and takes 1/K of the time. The eval
 runs on transformers, not on vLLM.
 
@@ -82,7 +88,8 @@ What a judge can rerun:
 
 - The eval: `bash lumine2_1v1/eval.sh 0` from a clean clone with no token. It uses public models and the public
   held-out split (517 rows from 2 sessions) and needs no game server. It is teacher-forced greedy argmax, so it is
-  deterministic: every seed gives the same numbers. We report seed 0.
+  deterministic: every seed gives the same numbers. We report seed 0 with row-bootstrap intervals
+  (`python lumine2_1v1/boot_ci.py DUMP base model` on the eval's `--dump` file).
 - The training: `bash lumine2_1v1/train_halo.sh` with `lumine2_1v1/halo/stage.yaml` (Halo 1.3.0 SFT, 800 steps, LoRA
   r 64, lr 1e-4, seed 0), from the public base Avaterd/lumine2-1v1-runT-merged and the public `trainAQ` rows.
 
