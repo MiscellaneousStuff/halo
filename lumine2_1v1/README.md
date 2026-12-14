@@ -87,3 +87,20 @@ One game per model is an anecdote, not a measurement, and judges cannot rerun it
 | kills / deaths | 0 / 25 | 8 / 12 | 16 / 6 |
 | last hits on minions | 4 | 30 | 26 |
 | Q casts / Q hits on the enemy champion | 13 / 5 | 56 / 4 | 63 / 14 |
+
+### General check
+
+General check, away from the game: 69 text-only prompts (no image, greedy answers) on the original Lumine2 and on
+our model, scored by simple automatic checks. Our model is not worse in any of the four areas.
+
+| area | prompts | original Lumine2 correct | ours correct |
+|---|---|---|---|
+| instruction following | 16 | 13 | 15 |
+| general knowledge | 20 | 19 | 20 |
+| maths | 18 | 12 | 14 |
+| tool use (JSON output) | 15 | 11 | 15 |
+| all | 69 | 55 (80%) | 64 (93%) |
+
+The sets are small (15 to 20 prompts per area), and the prompt set is our own and is not in the repo, so this check
+cannot be rerun by judges. The original Lumine2 sometimes answers these prompts with game-action tokens or repeats
+itself, which is part of why it scores lower.

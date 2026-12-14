@@ -94,6 +94,53 @@ difference, not a hash. They come from different recorded games and are similar 
 kill. We count them as similar scenes, not as overlap, and did not remove them.</p>
 <p>Three full runs of the eval on our model (seeds 0, 1, 2) gave identical numbers; two of them loaded the public model
 and data from the Hub. An independent rerun on an x86_64 H100 gave 83.12% and 71 px (base 69.56%).</p>
+<p>General check, away from the game: 69 text-only prompts (no image, greedy answers) on the original Lumine2 and on
+our model, scored by simple automatic checks. Our model is not worse in any of the four areas.</p>
+<table>
+<thead>
+<tr>
+<th>area</th>
+<th>prompts</th>
+<th>original Lumine2 correct</th>
+<th>ours correct</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>instruction following</td>
+<td>16</td>
+<td>13</td>
+<td>15</td>
+</tr>
+<tr>
+<td>general knowledge</td>
+<td>20</td>
+<td>19</td>
+<td>20</td>
+</tr>
+<tr>
+<td>maths</td>
+<td>18</td>
+<td>12</td>
+<td>14</td>
+</tr>
+<tr>
+<td>tool use (JSON output)</td>
+<td>15</td>
+<td>11</td>
+<td>15</td>
+</tr>
+<tr>
+<td>all</td>
+<td>69</td>
+<td>55 (80%)</td>
+<td>64 (93%)</td>
+</tr>
+</tbody>
+</table>
+<p>The sets are small (15 to 20 prompts per area), and the prompt set is our own and is not in the repo, so this check
+cannot be rerun by judges. The original Lumine2 sometimes answers these prompts with game-action tokens or repeats
+itself, which is part of why it scores lower.</p>
 <p>Live play, for illustration only: one 5-minute game each against the same scripted opponent bot, on our game server.
 One game per model is an anecdote, not a measurement, and judges cannot rerun it.</p>
 <table>

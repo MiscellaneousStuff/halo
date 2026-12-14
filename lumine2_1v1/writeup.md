@@ -70,6 +70,21 @@ kill. We count them as similar scenes, not as overlap, and did not remove them.
 Three full runs of the eval on our model (seeds 0, 1, 2) gave identical numbers; two of them loaded the public model
 and data from the Hub. An independent rerun on an x86_64 H100 gave 83.12% and 71 px (base 69.56%).
 
+General check, away from the game: 69 text-only prompts (no image, greedy answers) on the original Lumine2 and on
+our model, scored by simple automatic checks. Our model is not worse in any of the four areas.
+
+| area | prompts | original Lumine2 correct | ours correct |
+|---|---|---|---|
+| instruction following | 16 | 13 | 15 |
+| general knowledge | 20 | 19 | 20 |
+| maths | 18 | 12 | 14 |
+| tool use (JSON output) | 15 | 11 | 15 |
+| all | 69 | 55 (80%) | 64 (93%) |
+
+The sets are small (15 to 20 prompts per area), and the prompt set is our own and is not in the repo, so this check
+cannot be rerun by judges. The original Lumine2 sometimes answers these prompts with game-action tokens or repeats
+itself, which is part of why it scores lower.
+
 Live play, for illustration only: one 5-minute game each against the same scripted opponent bot, on our game server.
 One game per model is an anecdote, not a measurement, and judges cannot rerun it.
 
