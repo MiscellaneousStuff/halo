@@ -42,13 +42,21 @@ rows, `lumine2_1v1/boot_ci.py`). Two caveats. The Q aim intervals of the last tw
 from the Halo stage is not certain. The held-out split is only 2 game sessions, so these intervals are narrower than
 the real uncertainty.
 
-How often measured: the baseline 5 full runs with identical numbers; run T merged 3 full runs, identical; our model 1 full run so far, 2 more are running.
+How often measured: our model 3 full runs (seeds 0, 1, 2), bit-identical; seeds 1 and 2 used the public model and data
+from the Hub. The baseline gave the same number in every run. Run T merged: 3 full runs, identical.
 
 Independent rerun: `bash lumine2_1v1/eval.sh 0` from a clean clone of the public fork with no token, on one x86_64 H100
 (torch 2.11, transformers 5.24.1), gave 83.12% and 71 px for our model and 69.56% and 178 px for the baseline, in 20
 minutes. That is a small cross-hardware difference from the GH200 numbers above (83.10%, 73 px; 69.53%, 179 px).
 
-Pending: a table of short live games.
+Live play, for illustration only: one 5-minute game each against the same scripted opponent bot, on our game server.
+One game per model is an anecdote, not a measurement, and judges cannot rerun it.
+
+| one 5-minute game | LumineResearch/Lumine2 | runT-merged | ours (Halo, step 800) |
+|---|---|---|---|
+| kills / deaths | 0 / 25 | 8 / 12 | 16 / 6 |
+| last hits on minions | 4 | 30 | 26 |
+| Q casts / Q hits on the enemy champion | 13 / 5 | 56 / 4 | 63 / 14 |
 
 ## How to reproduce
 

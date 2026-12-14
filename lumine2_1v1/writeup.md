@@ -61,6 +61,18 @@ are within an RMS difference of 3 grey levels of some training frame, compared a
 difference, not a hash. They come from different recorded games and are similar scenes, such as the reset after a
 kill. We count them as similar scenes, not as overlap, and did not remove them.
 
+Three full runs of the eval on our model (seeds 0, 1, 2) gave identical numbers; two of them loaded the public model
+and data from the Hub. An independent rerun on an x86_64 H100 gave 83.12% and 71 px (base 69.56%).
+
+Live play, for illustration only: one 5-minute game each against the same scripted opponent bot, on our game server.
+One game per model is an anecdote, not a measurement, and judges cannot rerun it.
+
+| one 5-minute game | LumineResearch/Lumine2 | runT-merged | ours (Halo, step 800) |
+|---|---|---|---|
+| kills / deaths | 0 / 25 | 8 / 12 | 16 / 6 |
+| last hits on minions | 4 | 30 | 26 |
+| Q casts / Q hits on the enemy champion | 13 / 5 | 56 / 4 | 63 / 14 |
+
 <!-- TO WRITE (own words): what the numbers mean. -->
 
 ## How to reproduce
@@ -116,13 +128,15 @@ Every platform the project ran on, for the whole project. Hours are approximate.
 
 | platform | what ran there | how much |
 |---|---|---|
-| Lambda, GH200 (1 GPU, arm64) | recording the games | pending |
-| Lambda, GH200 (1 GPU, arm64) | training outside Halo (the stages behind runT-merged, and earlier attempts) | pending |
-| Lambda, GH200 (1 GPU, arm64) | the Halo run of the entry (800 steps) and one stopped Halo run | under 1.5 h + about 0.6 h |
-| Lambda, GH200 (1 GPU, arm64) | held-out evals | about 17 min per run; total pending |
-| Lambda, GH200 (1 GPU, arm64) | live games | pending |
-| Runpod, 8x H100 (x86_64) | the tokenless rerun of the eval on 1 H100; a second Halo run from the base model | 20 min; pending |
+| Lambda, GH200 (1 GPU, arm64) | recording the games (game client + scripted lane policy, 37 sessions) | about 13 h |
+| Lambda, GH200 (1 GPU, arm64) | training outside Halo: the two stages behind runT-merged (about 4.4 h) and other runs with our own trainer that the entry does not use (about 6.7 h) | about 11 h |
+| Lambda, GH200 (1 GPU, arm64) | Halo 1.3.0: the entry's 800-step run (about 0.75 h), a stopped run on another base (about 0.6 h), smoke tests (about 0.1 h) | about 1.5 h |
+| Lambda, GH200 (1 GPU, arm64) | offline evals: 16 runs of `eval.py` (about 5 h) and about 15 evals inside our own trainer (about 3 h, estimate) | about 8 h |
+| Lambda, GH200 (1 GPU, arm64) | live games against the scripted opponent (35 games) | about 14 h |
+| Runpod, 8x H100 (x86_64) | the tokenless rerun of the eval on 1 H100 (20 min); a second Halo run from the base model on 7 H100, not the entry | pending |
 | Hugging Face | hosting: models (about 19 GB each), dataset (about 17 GB), this writeup | - |
+
+Lambda total: about 48 hours on one GPU (wall-clock; overlapping jobs counted twice).
 
 No partner platform of the competition was used (no Modal, Baseten, Nebius, OpenRouter, Firecrawl, Lovable or White
 Circle services).
