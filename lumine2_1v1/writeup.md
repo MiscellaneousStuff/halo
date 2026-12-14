@@ -60,6 +60,26 @@ frame (`lumine2_1v1/overlap.py`).
 We ran Halo's `scripts/training/sft.py` directly on an arm64 host, because the Halo image is x86_64. We could not
 test the `whitehalo launch` line on our hardware.
 
+## Reproducibility
+
+What a judge can rerun:
+
+- The eval: `bash lumine2_1v1/eval.sh 0` from a clean clone with no token. It uses public models and the public
+  held-out split (517 rows from 2 sessions) and needs no game server. It is teacher-forced greedy argmax, so it is
+  deterministic: every seed gives the same numbers. We report seed 0.
+- The training: `bash lumine2_1v1/train_halo.sh` with `lumine2_1v1/halo/stage.yaml` (Halo 1.3.0 SFT, 800 steps, LoRA
+  r 64, lr 1e-4, seed 0), from the public base Avaterd/lumine2-1v1-runT-merged and the public `trainAQ` rows.
+
+Limits we know of:
+
+- Only the last stage is Halo. The base of that stage was trained outside Halo; its weights are public, its training
+  code and its thought rows are not in this repo.
+- We ran Halo 1.3.0 from source on an arm64 GH200 with a small torch shim, not through the official image and
+  launcher. The path on the public x86_64 image is untested by us.
+- The run was stopped at step 600 and resumed to 800 with the optimizer state reset.
+- 1.60% of held-out frames (132 of 8,272) are near-identical to a training frame; no session or exact frame is shared.
+- Live-game results need the game client and a server and cannot be rerun by judges. Any game clip is illustrative only.
+
 ## Limits
 
 Next-action accuracy against recorded play, not live win rate. One matchup, one scripted labelling policy. Only the
