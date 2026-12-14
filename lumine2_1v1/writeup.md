@@ -1,0 +1,81 @@
+# Teaching Lumine2 to lane: Halo SFT on 1v1 League of Legends
+
+Team lead: @MiscellaneousStuff
+
+White Circle Halo Competition, track ft-hf (post-training).
+Model: [Avaterd/lumine2-1v1-halo](https://huggingface.co/Avaterd/lumine2-1v1-halo) ·
+Data: [Avaterd/lumine2-1v1-halo-rows](https://huggingface.co/datasets/Avaterd/lumine2-1v1-halo-rows) ·
+Code: [MiscellaneousStuff/halo, branch work](https://github.com/MiscellaneousStuff/halo/tree/work/lumine2_1v1)
+
+## What and why
+
+<!-- TO WRITE (own words, 2-4 sentences): why a laning agent, what Lumine2 does out of the box. -->
+
+[Lumine2](https://huggingface.co/LumineResearch/Lumine2) is an open game agent: a Qwen3.5-9B vision-language model
+that reads the screen 5 times a second and writes mouse and keyboard actions. It was not trained on League of Legends.
+We post-trained it to play a 1v1 mid lane (Ezreal vs Ezreal) from the screen.
+
+<!-- TO WRITE: game video (base vs ours). -->
+
+## Method
+
+```
+game client --5 Hz frames--> recorder + scripted lane policy --> rows: 16 x (frame, action text)
+Lumine2 --own trainer, 4,000 + 1,000 LoRA steps--> runT-merged --Halo 1.3.0 SFT, 800 LoRA steps--> merge --> ours
+```
+
+- Data: 20 recorded sessions, 4,282 rows of 16 steps (68,512 frames). 2 other sessions held out (517 rows, 8,272 steps).
+- Earlier stages (not Halo): two rank-64 LoRAs with our own trainer, merged: Avaterd/lumine2-1v1-runT-merged. 4,000 steps on
+  action rows, then 1,000 steps that add short written thoughts.
+- Halo stage: Halo 1.3.0 VLM SFT, `lumine2_1v1/halo/stage.yaml`. New LoRA r 64 / alpha 64 on the language model, vision
+  frozen, loss on action turns only, lr 1e-4 constant, batch 1, 800 steps, seed 0, bf16, max length 16,384. Trained
+  on the action rows with corrected Q-skillshot labels. Merged with Halo's `merge-peft-adapters`.
+- No Halo code changed.
+
+<!-- TO WRITE (own words): what went wrong on the way, what you would do next. -->
+
+## Results
+
+Held-out sessions (never trained on), teacher-forced greedy argmax, same settings for both models, seeds 0, 1, 2.
+
+{{CHART}}
+
+{{TABLE}}
+
+Token accuracy: share of action tokens predicted right. Q aim: distance between the predicted and the labelled
+skillshot target. Exact steps: every action token of a step right.
+
+Train / held-out overlap: no shared session, no shared frame, 1.60% of held-out frames near-identical to a training
+frame (`lumine2_1v1/overlap.py`).
+
+<!-- TO WRITE (own words): what the numbers mean. -->
+
+## How to reproduce
+
+- Eval: `bash lumine2_1v1/eval.sh 0` (one GPU, 48 GB or more, about 17 minutes per seed, no token).
+- Training: `whitehalo launch sft lumine2_1v1/halo/stage.yaml -n 1 -- --report_to=none`, then the merge
+  (`bash lumine2_1v1/train_halo.sh` runs both).
+- Loading: transformers `AutoModelForImageTextToText` + `AutoProcessor`. Serving with vLLM is not tested.
+
+We ran Halo's `scripts/training/sft.py` directly on an arm64 host, because the Halo image is x86_64. We could not
+test the `whitehalo launch` line on our hardware.
+
+## Limits
+
+Next-action accuracy against recorded play, not live win rate. One matchup, one scripted labelling policy. Only the
+last 800 steps were trained with Halo; the gain over base Lumine2 includes the earlier stages.
+
+## Third-party materials
+
+- LumineResearch/Lumine2, revision 64536d0 (Apache-2.0): base model, action format, chat template, system prompt.
+- Halo 1.3.0, whitecircle/halo competition branch at d182836: training and merge.
+- PyTorch 2.12.0, Transformers 5.24.1, PEFT 0.22.0, Datasets 5.2.0.
+- League of Legends (Riot Games): the game in the frames. Not endorsed by Riot Games.
+- Coding agent: Claude Code.
+
+## Platforms used
+
+- Lambda, one GH200 instance (arm64, one H100-class 96 GB GPU): all training and evaluation, run natively on the host,
+  not in the x86_64 Halo image. Halo stage: about 35 minutes of training plus about 1 hour of evaluation.
+- Hugging Face: hosting of the model, the dataset and this writeup.
+- No partner platform of the competition was used.

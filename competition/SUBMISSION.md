@@ -1,45 +1,85 @@
 # Submission
 
-<!-- One page at most. This file says in words what submission.yaml says in fields, so keep the two in step:
-update this file in the same commit as the manifest, and state no number here that the manifest does not hold. -->
-
 ## Track
 
-- Track: <!-- for example opt-gemma or ft-gpt-oss -->
-- Model: <!-- its Hub ID, for example openai/gpt-oss-20b: the same value as extra.model in submission.yaml -->
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
-- Team lead: <!-- @github-handle -->
-- Branch of the public fork that holds the final code: <!-- for example work -->
+- Track: ft-hf
+- Model: LumineResearch/Lumine2
+- Category (optimization tracks): n/a
+- Reference row (optimization tracks): n/a
+- Best-use tracks: none
+- Team lead: @MiscellaneousStuff
+- Branch of the public fork that holds the final code: work
 
 ## What changed and why
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+Lumine2 is an open game-playing VLM (Qwen3.5-9B) that reads the screen at 5 Hz and writes mouse and keyboard actions.
+Out of the box it barely plays League of Legends 1v1 mid lane. We recorded 1v1 Ezreal vs Ezreal mid-lane play through
+the real game client, labelled each 200 ms step with the actions of a scripted lane policy in Lumine2's own action
+format, and post-trained Lumine2 on it. The submitted model was trained in two parts. First, before this branch and
+without Halo, two LoRA stages with our own trainer, merged into Lumine2 (Avaterd/lumine2-1v1-runT-merged): 4,000 steps on
+action rows from 20 sessions, then 1,000 steps that add short written thoughts. Second, the Halo stage: Halo 1.3.0 VLM
+SFT, a new rank-64 LoRA on the language model (vision frozen, loss on the action turns), 800 steps on the action rows
+with corrected Q-skillshot labels (`lumine2_1v1/halo/stage.yaml`), merged with Halo's merge tool. No Halo code changed;
+the project adds the dataset converter, the config and an offline eval under `lumine2_1v1/`.
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+Teacher-forced, 1x GH200 (one H100-class 96 GB GPU), bf16, seeds 0, 1, 2, on held-out sessions s030 and s031 (517
+rows, 8,272 steps), never trained on. Headline: action-token accuracy; Q aim median px alongside.
+
+- held-out, base LumineResearch/Lumine2 / Halo-trained ours: token accuracy and Q aim median px follow in a later commit
 
 ## How to reproduce
 
 ```bash
-# the one command from run.command in submission.yaml
+bash lumine2_1v1/eval.sh 0
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+Both commands run from this commit: they use `lumine2_1v1/eval.sh` and `eval.py`, which the base commit does not have.
+One GPU with 48 GB or more (base and trained model are both loaded). It downloads the public models and the held-out
+split and scores both in one run. The argument is the seed.
+
+Decoding, the same for base and ours and fixed in `eval.py`: teacher-forced greedy argmax over the action tokens.
+Nothing is sampled, so temperature and top_p do not apply (equivalent to temperature 0), and no thinking is generated
+(Lumine2's Instant-mode prompt, thinking budget 0). The full split gives the same numbers for every seed.
+
+Time: about 17 minutes per run (base + ours, full held-out split, one seed) on one GH200 (one H100-class 96 GB GPU),
+so about 51 minutes for 3 seeds, under the 2-hour limit. The time comes from an earlier run of the same eval. If time is short,
+`bash lumine2_1v1/eval.sh SEED MODEL K` scores every K-th row (picked by the seed) and takes 1/K of the time. The eval
+runs on transformers, not on vLLM.
+
+Loading and serving the model: `AutoModelForImageTextToText.from_pretrained("Avaterd/lumine2-1v1-halo",
+dtype=torch.bfloat16)` with `AutoProcessor` from the same repo (architecture Qwen3_5ForConditionalGeneration), prompted
+as `eval.py` does: Lumine2's system prompt, then one user turn per frame. Lumine2 keeps its multi-token-prediction head
+(15 `mtp.*` tensors, not trained here) in a separate file, `model-extra-lumine.safetensors`; Halo's merge does not
+carry it over, so we copy it from the base into the merged model and list it in the weight index (`train_halo.sh` does
+this). We have not tested serving the model with vLLM and do not claim it works there.
+
+Training: `whitehalo launch sft lumine2_1v1/halo/stage.yaml -n 1 -- --report_to=none` (about 35 minutes on one GPU),
+then the merge; `bash lumine2_1v1/train_halo.sh` runs both.
+
+How we actually ran it: our GPU host is a Lambda GH200 (arm64) and the Halo 1.3.0 image is x86_64, so we could not use
+the image. The submitted run called Halo's `scripts/training/sft.py` from this checkout directly on the host with the
+same config keys and `--report_to=none`, on torch 2.12, with a ten-line shim that restores one private torch name
+Halo 1.3.0 imports. The `whitehalo launch` line above is the equivalent for the image; we have not been able to test
+it on our hardware.
+
+Writeup: https://huggingface.co/spaces/Avaterd/lumine2-1v1-halo-writeup
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+- [LumineResearch/Lumine2](https://huggingface.co/LumineResearch/Lumine2) (Apache-2.0): base model, action format,
+  chat template, system prompt.
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+The score is next-action accuracy against recorded play, not live win rate: live play needs the game client and a
+server, which the rerun does not have. One matchup (Ezreal vs Ezreal, mid lane, fixed level 6) and one labelling
+policy, so the model learns to imitate that scripted bot and no more. Only the last 800 steps were trained with
+Halo; the gain over base Lumine2 includes the earlier stages from our own trainer. No session or frame is shared
+between train and held-out; 1.60% of held-out frames (132 of 8,272) have a near-identical training frame, screens
+that recur in every game (`lumine2_1v1/overlap.py`).
 
 ## Acknowledgment
-
-<!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
 
 - Rules read and accepted by: <!-- @github-handle, YYYY-MM-DD -->

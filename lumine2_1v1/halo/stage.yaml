@@ -1,0 +1,66 @@
+# The Halo stage of this submission: Halo 1.3.0 VLM SFT (LoRA), 800 steps on trainAQ, on top of
+# Avaterd/lumine2-1v1-runT-merged (LumineResearch/Lumine2 with our two earlier LoRA stages merged in).
+# These are the keys and values of the config the submitted run used; only the three paths differ: the run read
+# the base model and the rows from local copies of the two Hub repos below and wrote to a local folder.
+# Launch: whitehalo launch sft lumine2_1v1/halo/stage.yaml -n 1 -- --report_to=none
+# --- Model ---
+model_name_or_path: Avaterd/lumine2-1v1-runT-merged
+attn_implementation: sdpa
+
+# --- Dataset: convert.py rows. messages = system + 16 x (user: frame image, assistant: action text); images = 16 frames.
+dataset:
+- Avaterd/lumine2-1v1-halo-rows@trainAQ
+conversation_field: messages
+images_field: images
+test_size: 0.01
+
+# --- Sequence budget: 16 frames x 880 vision tokens + ~1.8k text; the longest row is 15,886 tokens.
+max_length: 16384
+
+# --- Loss: assistant turns only (each step's action text)
+train_on_completions_only: true
+assistant_message_template: "<|im_start|>assistant\n"
+
+# --- Training: 800 rows at batch 1 on one GPU
+seed: 0
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 1
+max_steps: 800
+learning_rate: 1.0e-04
+lr_scheduler_type: constant
+warmup_steps: 0
+weight_decay: 0.0
+max_grad_norm: 1.0
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+bf16: true
+
+# --- LoRA: language model only (vision tower and merger stay frozen)
+use_peft: true
+lora_r: 64
+lora_alpha: 64
+lora_dropout: 0.0
+lora_target_modules: '.*language_model.*\.(in_proj_qkv|in_proj_z|out_proj|q_proj|k_proj|v_proj|o_proj|gate_proj|up_proj|down_proj)$'
+
+# --- Output ---
+output_dir: checkpoints/lumine2-1v1-halo
+save_steps: 200
+eval_strategy: steps
+eval_steps: 400
+save_total_limit: 8
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 10
+logging_first_step: true
+report_to: none
+
+# --- Data loading ---
+dataloader_num_workers: 2
+remove_unused_columns: false
+
+# --- Tokens ---
+pad_token: <|endoftext|>
+eos_token: <|im_end|>
