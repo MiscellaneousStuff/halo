@@ -17,3 +17,7 @@ The submission:
 | `cards/`, `writeup.md`, `writeup-space/` | Hugging Face model and dataset cards; the writeup and its static Space folder (`python lumine2_1v1/writeup-space/build.py [eval JSONs]` builds the page and chart) |
 
 Data (Hugging Face, linked not committed): Avaterd/lumine2-1v1-halo-rows, splits `trainAQ` and `heldout`.
+
+Licence: the code in this folder is ours and under Apache-2.0 (`APACHE-2.0.txt` at the repo root); it changes no Halo
+file. The trained model follows its base model's licence, Apache-2.0 (LumineResearch/Lumine2). The prompt files copied
+from Lumine2 are Apache-2.0 (`prompts/README.md`).

@@ -108,7 +108,7 @@ finetune:
   command: "whitehalo launch sft lumine2_1v1/halo/stage.yaml -n 1 -- --report_to=none"           # then the merge: bash lumine2_1v1/train_halo.sh runs both. Its seed goes in result.seed.
   dataset: "Avaterd/lumine2-1v1-halo-rows"           # splits trainAQ (training) and heldout (eval). Where your FULL training dataset is, on HuggingFace
   dataset_code: "lumine2_1v1/convert.py"      # Path of the code that generated it
-  generated_with: []    # no model generated the data: frames are screenshots from the game client, labels are the recorded actions of a scripted (rule-based) lane policy, enemy positions come from the game state, and convert.py packs them into rows
+  generated_with: ["none: actions recorded from a scripted (rule-based) bot, positions from game state; no model-generated data"]    # no model generated the data; convert.py packs the recordings into rows
   eval_command: "bash lumine2_1v1/eval.sh 0"      # argument = seed; scores base and ours in one run. We run it on the base model and on yours, 3 seeds.
   eval_data: "Avaterd/lumine2-1v1-halo-rows (split heldout)"         # where your eval data is
   post: ""              # address of the X post: follows in a later commit

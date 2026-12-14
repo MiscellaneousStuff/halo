@@ -75,7 +75,12 @@ last 800 steps were trained with Halo; the gain over base Lumine2 includes the e
 
 ## Platforms used
 
-- Lambda, one GH200 instance (arm64, one H100-class 96 GB GPU): all training and evaluation, run natively on the host,
-  not in the x86_64 Halo image. Halo stage: about 35 minutes of training plus about 1 hour of evaluation.
-- Hugging Face: hosting of the model, the dataset and this writeup.
-- No partner platform of the competition was used.
+- Lambda (GPU cloud), one GH200 instance (arm64, one H100-class 96 GB GPU): everything that needed a GPU, run natively
+  on the host, not in the x86_64 Halo image.
+  - Halo training: under 1.5 hours for the submitted 800-step run (it shared the GPU with evaluation), plus about
+    0.6 hours for an earlier Halo run on a different base that we stopped and did not submit.
+  - Evaluation: about 17 minutes per run of the held-out eval (base and one model).
+  - The earlier non-Halo stages and the data recording also used Lambda GH200 instances.
+- Hugging Face: hosting of the models (about 19 GB each), the dataset (about 17 GB) and this writeup.
+- No partner platform of the competition was used (no Modal, Baseten, Nebius, OpenRouter, Firecrawl, Lovable or White
+  Circle services).

@@ -1,6 +1,6 @@
 ---
 license: apache-2.0
-base_model: LumineResearch/Lumine2
+base_model: Avaterd/lumine2-1v1-runT-merged
 library_name: transformers
 pipeline_tag: image-text-to-text
 tags:
