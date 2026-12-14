@@ -55,8 +55,11 @@ the real uncertainty.
 Token accuracy: share of action tokens predicted right. Q aim: distance between the predicted and the labelled
 skillshot target. Exact steps: every action token of a step right.
 
-Train / held-out overlap: no shared session, no shared frame, 1.60% of held-out frames near-identical to a training
-frame (`lumine2_1v1/overlap.py`).
+Train / held-out overlap (`lumine2_1v1/overlap.py`): 0 shared sessions and 0 identical frames (SHA-1 of the JPEG bytes,
+68,512 training frames against 8,272 held-out frames). 132 of the 8,272 held-out frames (1.60%, in 73 of the 517 rows)
+are within an RMS difference of 3 grey levels of some training frame, compared as 64x36 grey thumbnails: a pixel
+difference, not a hash. They come from different recorded games and are similar scenes, such as the reset after a
+kill. We count them as similar scenes, not as overlap, and did not remove them.
 
 <!-- TO WRITE (own words): what the numbers mean. -->
 
@@ -88,7 +91,9 @@ Limits we know of:
 - We ran Halo 1.3.0 from source on an arm64 GH200 with a small torch shim, not through the official image and
   launcher. The path on the public x86_64 image is untested by us.
 - The run was stopped at step 600 and resumed to 800 with the optimizer state reset.
-- 1.60% of held-out frames (132 of 8,272) are near-identical to a training frame; no session or exact frame is shared.
+- Train / held-out overlap: 0 shared sessions, 0 identical frames (SHA-1). 132 of 8,272 held-out frames (1.60%, in 73
+  of 517 rows) are within RMS < 3 grey levels of a training frame at 64x36 (a pixel difference, not a hash); they are
+  similar scenes from different recorded games, kept in the eval and disclosed here (`lumine2_1v1/overlap.py`).
 - Live-game results need the game client and a server and cannot be rerun by judges. Any game clip is illustrative only.
 
 ## Limits
@@ -101,17 +106,23 @@ last 800 steps were trained with Halo; the gain over base Lumine2 includes the e
 - LumineResearch/Lumine2, revision 64536d0 (Apache-2.0): base model, action format, chat template, system prompt.
 - Halo 1.3.0, whitecircle/halo competition branch at d182836: training and merge.
 - PyTorch 2.12.0, Transformers 5.24.1, PEFT 0.22.0, Datasets 5.2.0.
-- League of Legends (Riot Games): the game in the frames. Not endorsed by Riot Games.
+- League of Legends (Riot Games): the game imagery in the frames is Riot Games' League of Legends and is not ours. Not endorsed by Riot Games.
+- Our own code and dataset (labels and row format): Apache-2.0.
 - Coding agent: Claude Code.
 
 ## Platforms used
 
-- Lambda (GPU cloud), one GH200 instance (arm64, one H100-class 96 GB GPU): everything that needed a GPU, run natively
-  on the host, not in the x86_64 Halo image.
-  - Halo training: under 1.5 hours for the submitted 800-step run (it shared the GPU with evaluation), plus about
-    0.6 hours for an earlier Halo run on a different base that we stopped and did not submit.
-  - Evaluation: about 17 minutes per run of the held-out eval (base and one model).
-  - The earlier non-Halo stages and the data recording also used Lambda GH200 instances.
-- Hugging Face: hosting of the models (about 19 GB each), the dataset (about 17 GB) and this writeup.
-- No partner platform of the competition was used (no Modal, Baseten, Nebius, OpenRouter, Firecrawl, Lovable or White
-  Circle services).
+Every platform the project ran on, for the whole project. Hours are approximate.
+
+| platform | what ran there | how much |
+|---|---|---|
+| Lambda, GH200 (1 GPU, arm64) | recording the games | pending |
+| Lambda, GH200 (1 GPU, arm64) | training outside Halo (the stages behind runT-merged, and earlier attempts) | pending |
+| Lambda, GH200 (1 GPU, arm64) | the Halo run of the entry (800 steps) and one stopped Halo run | under 1.5 h + about 0.6 h |
+| Lambda, GH200 (1 GPU, arm64) | held-out evals | about 17 min per run; total pending |
+| Lambda, GH200 (1 GPU, arm64) | live games | pending |
+| Runpod, 8x H100 (x86_64) | the tokenless rerun of the eval on 1 H100; a second Halo run from the base model | 20 min; pending |
+| Hugging Face | hosting: models (about 19 GB each), dataset (about 17 GB), this writeup | - |
+
+No partner platform of the competition was used (no Modal, Baseten, Nebius, OpenRouter, Firecrawl, Lovable or White
+Circle services).

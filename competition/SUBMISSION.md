@@ -104,7 +104,9 @@ Limits we know of:
 - We ran Halo 1.3.0 from source on an arm64 GH200 with a small torch shim, not through the official image and
   launcher. The path on the public x86_64 image is untested by us.
 - The run was stopped at step 600 and resumed to 800 with the optimizer state reset.
-- 1.60% of held-out frames (132 of 8,272) are near-identical to a training frame; no session or exact frame is shared.
+- Train / held-out overlap: 0 shared sessions, 0 identical frames (SHA-1). 132 of 8,272 held-out frames (1.60%, in 73
+  of 517 rows) are within RMS < 3 grey levels of a training frame at 64x36 (a pixel difference, not a hash); they are
+  similar scenes from different recorded games, kept in the eval and disclosed here (`lumine2_1v1/overlap.py`).
 - Live-game results need the game client and a server and cannot be rerun by judges. Any game clip is illustrative only.
 
 Writeup: https://huggingface.co/spaces/Avaterd/lumine2-1v1-halo-writeup
@@ -117,6 +119,9 @@ Post on X: https://x.com/makepeace_joe/status/2132351465167475191
   chat template, system prompt.
 - [Halo](https://github.com/whitecircle/halo) 1.3.0: training and adapter merge.
 
+Licences: our code in `lumine2_1v1/` and our dataset (labels and row format) are Apache-2.0; the model follows Lumine2's
+Apache-2.0; the game imagery in the frames is Riot Games' League of Legends and is not ours.
+
 No model generated the data: the frames are screenshots from the game client, the labels are the recorded actions of
 a rule-based lane policy, and `lumine2_1v1/convert.py` packs them into rows.
 
@@ -126,9 +131,7 @@ The score is next-action accuracy against recorded play, not live win rate: live
 server, which the rerun does not have. One matchup (Ezreal vs Ezreal, mid lane, fixed level 6) and one labelling
 policy, so the model learns to imitate that scripted bot and no more. Offline results only, and the held-out
 split is 2 sessions. Only the last 800 steps were trained with
-Halo; the gain over base Lumine2 includes the earlier stages from our own trainer. No session or frame is shared
-between train and held-out; 1.60% of held-out frames (132 of 8,272) have a near-identical training frame, screens
-that recur in every game (`lumine2_1v1/overlap.py`).
+Halo; the gain over base Lumine2 includes the earlier stages from our own trainer.
 
 ## Acknowledgment
 

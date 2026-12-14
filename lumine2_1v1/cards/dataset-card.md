@@ -1,6 +1,5 @@
 ---
-license: other
-license_name: research-only
+license: apache-2.0
 task_categories:
 - image-text-to-text
 tags:
@@ -39,9 +38,11 @@ and keys, e.g. `<|action_start|>-265 -235 0<|action_sep|><|action_sep|> Q<|actio
 
 `trainAQ_500` (folder `trainAQ-500`) is a 500-row sample of `trainAQ`, not extra data.
 
-Train and held-out come from different recorded games: no session in both, no shared frame (SHA-1 of the JPEG bytes),
-and 1.60% of held-out frames (132 of 8,272) have a near-identical training frame (RMS difference under 3 grey levels
-at 64x36): screens that recur in every game, such as the reset after a kill with our champion alone on an empty lane.
+Train / held-out overlap (`lumine2_1v1/overlap.py` in the code repo): 0 shared sessions and 0 identical frames (SHA-1 of the JPEG bytes,
+68,512 training frames against 8,272 held-out frames). 132 of the 8,272 held-out frames (1.60%, in 73 of the 517 rows)
+are within an RMS difference of 3 grey levels of some training frame, compared as 64x36 grey thumbnails: a pixel
+difference, not a hash. They come from different recorded games and are similar scenes, such as the reset after a
+kill. We count them as similar scenes, not as overlap, and did not remove them.
 
 ## Columns
 
@@ -57,5 +58,5 @@ start (a shorter tail is dropped). The Q labels are corrected so that a Q press 
 
 ## Licence and source
 
-The labels and the row format are ours and free to use for research. The frames show League of Legends, whose content
-belongs to Riot Games; they are shared for research only. This dataset is not endorsed by Riot Games.
+Apache-2.0 for what is ours: the labels, the row format and the selection. The game imagery in the frames is Riot
+Games' League of Legends and is not ours. This dataset is not endorsed by Riot Games.

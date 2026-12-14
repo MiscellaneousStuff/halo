@@ -21,4 +21,5 @@ Data (Hugging Face, linked not committed): Avaterd/lumine2-1v1-halo-rows, splits
 
 Licence: the code in this folder is ours and under Apache-2.0 (`APACHE-2.0.txt` at the repo root); it changes no Halo
 file. The trained model follows its base model's licence, Apache-2.0 (LumineResearch/Lumine2). The prompt files copied
-from Lumine2 are Apache-2.0 (`prompts/README.md`).
+from Lumine2 are Apache-2.0 (`prompts/README.md`). Our dataset (labels and row format) is Apache-2.0;
+the game imagery in the frames is Riot Games' League of Legends and is not ours.
