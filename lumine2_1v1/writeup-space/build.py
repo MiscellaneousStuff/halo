@@ -21,7 +21,7 @@ def mean(runs, who, key):
 
 def table(runs, mid):
     out = ["| model | " + " | ".join(c[0] for c in COLS) + " |", "|---" * (len(COLS) + 1) + "|"]
-    for name, who, rs in ((ROWS[0][0], "base", runs), (MID, "model", mid), (ROWS[1][0], "model", runs)):
+    for name, who, rs in ((ROWS[0][0], "base", runs or mid), (MID, "model", mid), (ROWS[1][0], "model", runs)):
         out.append(f"| {name} | " + " | ".join((c[3] % (mean(rs, who, c[1]) * c[2])) if rs else "pending" for c in COLS) + " |")
     return "\n".join(out)
 

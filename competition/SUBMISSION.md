@@ -24,10 +24,18 @@ the project adds the dataset converter, the config and an offline eval under `lu
 
 ## Result
 
-Teacher-forced, 1x GH200 (one H100-class 96 GB GPU), bf16, seeds 0, 1, 2, on held-out sessions s030 and s031 (517
-rows, 8,272 steps), never trained on. Headline: action-token accuracy; Q aim median px alongside.
+Teacher-forced greedy argmax, 1x GH200 (one H100-class 96 GB GPU), bf16, seed 0, on held-out sessions s030 and s031
+(517 rows, 8,272 steps), never trained on. Headline: action-token accuracy. Q aim is the median distance between the
+predicted and the labelled skillshot target. The full split is deterministic, so every seed gives the same numbers.
 
-- held-out, base LumineResearch/Lumine2 / Halo-trained ours: token accuracy and Q aim median px follow in a later commit
+| model | trained with | token accuracy | Q aim median |
+|---|---|---|---|
+| LumineResearch/Lumine2 (baseline) | - | 69.53% | 179 px |
+| Avaterd/lumine2-1v1-runT-merged (start of the Halo stage) | our own trainer | 82.28% | 90 px |
+| Avaterd/lumine2-1v1-halo (ours) | + Halo 1.3.0, 800 steps | pending | pending |
+
+The baseline in the manifest is the original Lumine2. The second row is not a Halo result: it shows what the Halo
+stage started from, so the Halo stage's own gain is the third row against the second.
 
 ## How to reproduce
 
@@ -70,12 +78,17 @@ Writeup: https://huggingface.co/spaces/Avaterd/lumine2-1v1-halo-writeup
 
 - [LumineResearch/Lumine2](https://huggingface.co/LumineResearch/Lumine2) (Apache-2.0): base model, action format,
   chat template, system prompt.
+- [Halo](https://github.com/whitecircle/halo) 1.3.0: training and adapter merge.
+
+No model generated the data: the frames are screenshots from the game client, the labels are the recorded actions of
+a rule-based lane policy, and `lumine2_1v1/convert.py` packs them into rows.
 
 ## Limits
 
 The score is next-action accuracy against recorded play, not live win rate: live play needs the game client and a
 server, which the rerun does not have. One matchup (Ezreal vs Ezreal, mid lane, fixed level 6) and one labelling
-policy, so the model learns to imitate that scripted bot and no more. Only the last 800 steps were trained with
+policy, so the model learns to imitate that scripted bot and no more. Offline results only, and the held-out
+split is 2 sessions. Only the last 800 steps were trained with
 Halo; the gain over base Lumine2 includes the earlier stages from our own trainer. No session or frame is shared
 between train and held-out; 1.60% of held-out frames (132 of 8,272) have a near-identical training frame, screens
 that recur in every game (`lumine2_1v1/overlap.py`).

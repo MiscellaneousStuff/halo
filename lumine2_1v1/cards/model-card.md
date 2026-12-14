@@ -44,11 +44,9 @@ Teacher-forced on held-out sessions s030 and s031 (517 rows, 8,272 steps), never
 
 | model | token acc | Q aim median px | Q within 50 px | exact steps | exact, still steps | exact, moving steps |
 |---|---|---|---|---|---|---|
-| LumineResearch/Lumine2 (base) | | | | | | |
-| Avaterd/lumine2-1v1-runT-merged | | | | | | |
-| this model | | | | | | |
-
-Numbers follow.
+| LumineResearch/Lumine2 (base) | 69.53% | 179 | 20% | 0.9% | 4.9% | 0.0% |
+| Avaterd/lumine2-1v1-runT-merged (start of the Halo stage, trained without Halo) | 82.28% | 90 | 36% | 11.4% | 58.7% | 0.6% |
+| this model | pending | pending | pending | pending | pending | pending |
 
 Reproduce: `bash lumine2_1v1/eval.sh 0`
 
