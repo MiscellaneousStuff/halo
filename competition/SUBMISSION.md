@@ -44,6 +44,10 @@ the real uncertainty.
 
 How often measured: the baseline 5 full runs with identical numbers; run T merged 3 full runs, identical; our model 1 full run so far, 2 more are running.
 
+Independent rerun: `bash lumine2_1v1/eval.sh 0` from a clean clone of the public fork with no token, on one x86_64 H100
+(torch 2.11, transformers 5.24.1), gave 83.12% and 71 px for our model and 69.56% and 178 px for the baseline, in 20
+minutes. That is a small cross-hardware difference from the GH200 numbers above (83.10%, 73 px; 69.53%, 179 px).
+
 Pending: a table of short live games.
 
 ## How to reproduce
