@@ -111,7 +111,7 @@ finetune:
   generated_with: ["none: actions recorded from a scripted (rule-based) bot, positions from game state; no model-generated data"]    # no model generated the data; convert.py packs the recordings into rows
   eval_command: "bash lumine2_1v1/eval.sh 0"      # argument = seed; scores base and ours in one run. We run it on the base model and on yours, 3 seeds.
   eval_data: "Avaterd/lumine2-1v1-halo-rows (split heldout)"         # where your eval data is
-  post: ""              # address of the X post: follows in a later commit
+  post: "https://x.com/makepeace_joe/status/2132351465167475191"
                         # about what you fine-tuned with Halo, with a link to your writeup
 
 # ------------------------------------------------------------------------------------------------------------

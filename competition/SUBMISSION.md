@@ -95,6 +95,8 @@ Limits we know of:
 
 Writeup: https://huggingface.co/spaces/Avaterd/lumine2-1v1-halo-writeup
 
+Post on X: https://x.com/makepeace_joe/status/2132351465167475191
+
 ## What it builds on
 
 - [LumineResearch/Lumine2](https://huggingface.co/LumineResearch/Lumine2) (Apache-2.0): base model, action format,

@@ -5,7 +5,8 @@ Team lead: @MiscellaneousStuff
 White Circle Halo Competition, track ft-hf (post-training).
 Model: [Avaterd/lumine2-1v1-halo](https://huggingface.co/Avaterd/lumine2-1v1-halo) ·
 Data: [Avaterd/lumine2-1v1-halo-rows](https://huggingface.co/datasets/Avaterd/lumine2-1v1-halo-rows) ·
-Code: [MiscellaneousStuff/halo, branch work](https://github.com/MiscellaneousStuff/halo/tree/work/lumine2_1v1)
+Code: [MiscellaneousStuff/halo, branch work](https://github.com/MiscellaneousStuff/halo/tree/work/lumine2_1v1) ·
+[Post on X](https://x.com/makepeace_joe/status/2132351465167475191)
 
 ## What and why
 
