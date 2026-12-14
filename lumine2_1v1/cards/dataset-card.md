@@ -1,5 +1,6 @@
 ---
 license: other
+license_name: research-only
 task_categories:
 - image-text-to-text
 tags:
@@ -12,14 +13,16 @@ configs:
   data_files:
   - split: trainAQ
     path: trainAQ/*.parquet
+  - split: trainAQ_500
+    path: trainAQ-500/*.parquet
   - split: heldout
     path: heldout/*.parquet
 ---
 
 # Lumine2 1v1 mid-lane rows
 
-Built for the **White Circle Halo Competition** (track ft-hf): the full training data and the eval data of
-[Avaterd/lumine2-1v1-halo](https://huggingface.co/Avaterd/lumine2-1v1-halo), trained with Halo 1.3.0.
+Made for the **White Circle Halo Competition** (track ft-hf): the full training data and the eval data of
+[Avaterd/lumine2-1v1-halo](https://huggingface.co/Avaterd/lumine2-1v1-halo), a model trained with Halo (whitehalo 1.3.0).
 Writeup: https://huggingface.co/spaces/Avaterd/lumine2-1v1-halo-writeup
 
 ## What it is
@@ -34,7 +37,7 @@ and keys, e.g. `<|action_start|>-265 -235 0<|action_sep|><|action_sep|> Q<|actio
 | trainAQ | 4,282 | 68,512 | 20 (s010-s029) | 12 GB |
 | heldout | 517 | 8,272 | 2 (s030, s031) | 1.5 GB |
 
-The folder `trainAQ-500` is a 500-row subset of `trainAQ`, not a separate split.
+`trainAQ_500` (folder `trainAQ-500`) is a 500-row sample of `trainAQ`, not extra data.
 
 Train and held-out come from different recorded games: no session in both, no shared frame (SHA-1 of the JPEG bytes),
 and 1.60% of held-out frames (132 of 8,272) have a near-identical training frame (RMS difference under 3 grey levels
