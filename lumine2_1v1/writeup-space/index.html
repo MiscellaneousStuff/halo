@@ -10,13 +10,19 @@ Data: <a href="https://huggingface.co/datasets/Avaterd/lumine2-1v1-halo-rows">Av
 Code: <a href="https://github.com/MiscellaneousStuff/halo/tree/work/lumine2_1v1">MiscellaneousStuff/halo, branch work</a> ·
 <a href="https://x.com/makepeace_joe/status/2132351465167475191">Post on X</a></p>
 <h2>What and why</h2>
-<!-- TO WRITE (own words, 2-4 sentences): why a laning agent, what Lumine2 does out of the box. -->
-
+<p>In short: we post-trained Lumine2 to play a 1v1 mid lane in League of Legends from the screen. Only the last stage of
+the submitted model was trained with Halo: Halo 1.3.0 SFT for 800 steps, on top of a model we had first trained with
+our own trainer. On held-out games, action-token accuracy goes from 69.53% (original Lumine2) to 83.10% (ours); the
+model the Halo stage started from scores 82.28%.</p>
 <p><a href="https://huggingface.co/LumineResearch/Lumine2">Lumine2</a> is an open game agent: a Qwen3.5-9B vision-language model
-that reads the screen 5 times a second and writes mouse and keyboard actions. It was not trained on League of Legends.
-We post-trained it to play a 1v1 mid lane (Ezreal vs Ezreal) from the screen.</p>
-<!-- TO WRITE: game video (base vs ours). -->
-
+that reads the screen 5 times a second and writes mouse and keyboard actions. It was not trained on League of Legends,
+and out of the box it barely plays the lane: in one 5-minute game against a scripted opponent it got 0 kills, died 25
+times and took 4 last hits.</p>
+<p>The task is one fixed matchup, Ezreal vs Ezreal in the mid lane, both at level 6. We recorded games through the real
+game client, labelled every 200 ms step with the actions of a scripted lane policy written in Lumine2's own action
+format, and trained Lumine2 to produce those actions from the frames. It matters as a test of post-training a
+screen-reading agent on a new game with a small dataset (20 sessions, 68,512 frames) and LoRA only, vision frozen.
+A game clip is linked from the post on X; it is illustrative only.</p>
 <h2>Method</h2>
 <pre><code>game client --5 Hz frames--&gt; recorder + scripted lane policy --&gt; rows: 16 x (frame, action text)
 Lumine2 --own trainer, 4,000 + 1,000 LoRA steps--&gt; runT-merged --Halo 1.3.0 SFT, 800 LoRA steps--&gt; merge --&gt; ours
@@ -30,8 +36,6 @@ Lumine2 --own trainer, 4,000 + 1,000 LoRA steps--&gt; runT-merged --Halo 1.3.0 S
   on the action rows with corrected Q-skillshot labels. Merged with Halo's <code>merge-peft-adapters</code>.</li>
 <li>No Halo code changed.</li>
 </ul>
-<!-- TO WRITE (own words): what went wrong on the way, what you would do next. -->
-
 <h2>Results</h2>
 <p>Held-out sessions (never trained on), teacher-forced greedy argmax, same settings for every model, seed 0.</p>
 <svg viewBox="0 0 460 250" width="460" role="img" aria-label="Base vs ours: token accuracy and Q aim error" font-family="system-ui,sans-serif" font-size="13"><text x="110" y="24" text-anchor="middle" font-weight="600">Token accuracy (higher is better)</text><rect x="30" y="101.8" width="70" height="118.2" rx="3" fill="#8a8f98"/><text x="65" y="93.8" text-anchor="middle">69.5%</text><text x="65" y="240" text-anchor="middle" fill="#555">base</text><rect x="120" y="78.7" width="70" height="141.3" rx="3" fill="#2563eb"/><text x="155" y="70.7" text-anchor="middle">83.1%</text><text x="155" y="240" text-anchor="middle" fill="#555">ours</text><line x1="15" y1="220" x2="205" y2="220" stroke="#999"/><text x="340" y="24" text-anchor="middle" font-weight="600">Q aim error, median px (lower is better)</text><rect x="260" y="65.5" width="70" height="154.5" rx="3" fill="#8a8f98"/><text x="295" y="57.5" text-anchor="middle">179</text><text x="295" y="240" text-anchor="middle" fill="#555">base</text><rect x="350" y="157.1" width="70" height="62.9" rx="3" fill="#2563eb"/><text x="385" y="149.1" text-anchor="middle">73</text><text x="385" y="240" text-anchor="middle" fill="#555">ours</text><line x1="245" y1="220" x2="435" y2="220" stroke="#999"/></svg>
@@ -122,8 +126,18 @@ One game per model is an anecdote, not a measurement, and judges cannot rerun it
 </tr>
 </tbody>
 </table>
-<!-- TO WRITE (own words): what the numbers mean. -->
-
+<p>What the numbers say. Before and after: the original Lumine2 gets 69.53% of action tokens right and aims its Q
+skillshot a median 179 px from the labelled target; our model gets 83.10% and 73 px. Most of that gain comes from the
+stages trained without Halo (82.28%, 90 px). The Halo stage adds 0.82 points of token accuracy, with intervals that do
+not overlap, and moves Q aim from 90 to 73 px, with intervals that do overlap, so the aim gain is not certain. Steps
+where the champion should stand still are where the models differ most (4.9%, 58.7%, 70.7% exact); steps with
+movement are almost never reproduced exactly by any model (0.0% to 0.7%), because an exact match needs the exact pixel
+offset.</p>
+<p>Why this benchmark: a live game cannot be rerun by a judge, since it needs the game client and a game server. Scoring
+the next action against recorded play of held-out sessions needs only the public model and data, runs with one
+command and is deterministic. Its limit is that it measures agreement with the scripted policy, not winning.</p>
+<p>In the single live games above, kills and deaths move the same way as the offline score (0 / 25, then 8 / 12, then
+16 / 6), but that is one game per model.</p>
 <h2>How to reproduce</h2>
 <ul>
 <li>Eval: <code>bash lumine2_1v1/eval.sh 0</code> (one GPU, 48 GB or more, about 17 minutes per seed, no token).</li>

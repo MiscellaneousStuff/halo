@@ -10,13 +10,21 @@ Code: [MiscellaneousStuff/halo, branch work](https://github.com/MiscellaneousStu
 
 ## What and why
 
-<!-- TO WRITE (own words, 2-4 sentences): why a laning agent, what Lumine2 does out of the box. -->
+In short: we post-trained Lumine2 to play a 1v1 mid lane in League of Legends from the screen. Only the last stage of
+the submitted model was trained with Halo: Halo 1.3.0 SFT for 800 steps, on top of a model we had first trained with
+our own trainer. On held-out games, action-token accuracy goes from 69.53% (original Lumine2) to 83.10% (ours); the
+model the Halo stage started from scores 82.28%.
 
 [Lumine2](https://huggingface.co/LumineResearch/Lumine2) is an open game agent: a Qwen3.5-9B vision-language model
-that reads the screen 5 times a second and writes mouse and keyboard actions. It was not trained on League of Legends.
-We post-trained it to play a 1v1 mid lane (Ezreal vs Ezreal) from the screen.
+that reads the screen 5 times a second and writes mouse and keyboard actions. It was not trained on League of Legends,
+and out of the box it barely plays the lane: in one 5-minute game against a scripted opponent it got 0 kills, died 25
+times and took 4 last hits.
 
-<!-- TO WRITE: game video (base vs ours). -->
+The task is one fixed matchup, Ezreal vs Ezreal in the mid lane, both at level 6. We recorded games through the real
+game client, labelled every 200 ms step with the actions of a scripted lane policy written in Lumine2's own action
+format, and trained Lumine2 to produce those actions from the frames. It matters as a test of post-training a
+screen-reading agent on a new game with a small dataset (20 sessions, 68,512 frames) and LoRA only, vision frozen.
+A game clip is linked from the post on X; it is illustrative only.
 
 ## Method
 
@@ -32,8 +40,6 @@ Lumine2 --own trainer, 4,000 + 1,000 LoRA steps--> runT-merged --Halo 1.3.0 SFT,
   frozen, loss on action turns only, lr 1e-4 constant, batch 1, 800 steps, seed 0, bf16, max length 16,384. Trained
   on the action rows with corrected Q-skillshot labels. Merged with Halo's `merge-peft-adapters`.
 - No Halo code changed.
-
-<!-- TO WRITE (own words): what went wrong on the way, what you would do next. -->
 
 ## Results
 
@@ -73,7 +79,20 @@ One game per model is an anecdote, not a measurement, and judges cannot rerun it
 | last hits on minions | 4 | 30 | 26 |
 | Q casts / Q hits on the enemy champion | 13 / 5 | 56 / 4 | 63 / 14 |
 
-<!-- TO WRITE (own words): what the numbers mean. -->
+What the numbers say. Before and after: the original Lumine2 gets 69.53% of action tokens right and aims its Q
+skillshot a median 179 px from the labelled target; our model gets 83.10% and 73 px. Most of that gain comes from the
+stages trained without Halo (82.28%, 90 px). The Halo stage adds 0.82 points of token accuracy, with intervals that do
+not overlap, and moves Q aim from 90 to 73 px, with intervals that do overlap, so the aim gain is not certain. Steps
+where the champion should stand still are where the models differ most (4.9%, 58.7%, 70.7% exact); steps with
+movement are almost never reproduced exactly by any model (0.0% to 0.7%), because an exact match needs the exact pixel
+offset.
+
+Why this benchmark: a live game cannot be rerun by a judge, since it needs the game client and a game server. Scoring
+the next action against recorded play of held-out sessions needs only the public model and data, runs with one
+command and is deterministic. Its limit is that it measures agreement with the scripted policy, not winning.
+
+In the single live games above, kills and deaths move the same way as the offline score (0 / 25, then 8 / 12, then
+16 / 6), but that is one game per model.
 
 ## How to reproduce
 
