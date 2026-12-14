@@ -77,16 +77,10 @@ Limits we know of:
   similar scenes from different recorded games, kept in the eval and disclosed here (`lumine2_1v1/overlap.py`).
 - Live-game results need the game client and a server and cannot be rerun by judges. Any game clip is illustrative only.
 
-### One live game per model
+### Live games
 
-Live play, for illustration only: one 5-minute game each against the same scripted opponent bot, on our game server.
-One game per model is an anecdote, not a measurement, and judges cannot rerun it.
-
-| one 5-minute game | LumineResearch/Lumine2 | runT-merged | ours (Halo, step 800) |
-|---|---|---|---|
-| kills / deaths | 0 / 25 | 8 / 12 | 16 / 6 |
-| last hits on minions | 4 | 30 | 26 |
-| Q casts / Q hits on the enemy champion | 13 / 5 | 56 / 4 | 63 / 14 |
+The per-game table and what it shows are in the writeup (Results). Live games are illustration only: single
+5-minute games on one checkpoint ranged from 0 kills / 23 deaths to 12 / 10, so they do not rank the trained models.
 
 ### General check
 
@@ -114,4 +108,3 @@ original Lumine2. The gain holds: +12.5 points there, +13.6 on the held-out spli
 Row 4 of the table is a comparison run, not the entry: Halo 1.3.0 SFT alone from the original Lumine2, 800 steps,
 47 minutes on 7 H100s. It was measured on H100s as 8 shards on the adapter, merged by counts, so it has no interval
 and no still-step figure. Its weights are not published.
-Its live game and what it shows are in the writeup.

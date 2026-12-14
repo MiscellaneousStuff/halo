@@ -36,10 +36,12 @@ sessions s030 and s031 (517 rows, 8,272 steps), never trained on. Q aim: median 
 - 3 full runs of our model (seeds 0, 1, 2) are bit-identical: the eval is deterministic. Intervals are row-bootstrap
   (2,000 resamples); the split is 2 sessions, so they understate the real uncertainty, and the Q aim intervals of
   rows 2 and 3 overlap.
-- Row 4 is a second run made for comparison: Halo SFT alone from the original Lumine2 (lr 2e-4, effective batch 7),
-  measured on H100s with a sharded eval on the adapter, so no interval; its weights are not published. In one
-  5-minute live game each it got 0 kills / 23 deaths, ours 16 / 6, the original Lumine2 0 / 25: nearly the same
-  held-out score, very different play. One game per model, an anecdote.
+- Row 4 is a second run made for comparison, not the entry: Halo SFT alone from the original Lumine2 (47 minutes on
+  7 H100, lr 2e-4, effective batch 7), measured on H100s with a sharded eval on the adapter, so no interval; its
+  weights are not published. It reaches nearly the entry's held-out score.
+- Live 5-minute games, illustration only: original Lumine2 0 kills / 25 deaths; ours 16 / 6 (one game each); the
+  Halo-only model 0 / 23, 4 / 16 and 12 / 10 in three games. Games on one checkpoint vary that much, so they cannot
+  rank the two trained models. The held-out score is the result.
 - Independent rerun from a clean clone with no token on one x86_64 H100: 83.12% and 71 px (baseline 69.56%, 178 px).
 
 ## How to reproduce

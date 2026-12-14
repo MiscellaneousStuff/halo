@@ -94,22 +94,26 @@ Row 4 of the table is a comparison run, not the entry: Halo 1.3.0 SFT alone from
 47 minutes on 7 H100s. It was measured on H100s as 8 shards on the adapter, merged by counts, so it has no interval
 and no still-step figure. Its weights are not published.
 
-Live play: one 5-minute game per model against the same scripted opponent bot, on our game server.
+Live play, for illustration only: every 5-minute game we played with these checkpoints against the same scripted
+opponent bot, on our game server. The held-out score above remains the result of this submission; judges cannot rerun
+live games.
 
-| one 5-minute game | original Lumine2 | runT-merged | ours (the entry) | Halo only, from the original Lumine2 |
-|---|---|---|---|---|
-| held-out token accuracy / Q aim | 69.53% / 179 px | 82.28% / 90 px | 83.10% / 73 px | 82.75% / 80 px |
-| kills / deaths | 0 / 25 | 8 / 12 | 16 / 6 | 0 / 23 |
-| last hits on minions | 4 | 30 | 26 | 26 |
-| Q casts / Q hits on the enemy champion | 13 / 5 | 56 / 4 | 63 / 14 | 62 / 13 |
+| model | held-out token accuracy / Q aim | game | kills / deaths | last hits | Q casts / Q hits on the enemy champion |
+|---|---|---|---|---|---|
+| original Lumine2 | 69.53% / 179 px | 1 | 0 / 25 | 4 | 13 / 5 |
+| runT-merged (trained without Halo) | 82.28% / 90 px | 1 | 8 / 12 | 30 | 56 / 4 |
+| ours, the entry (runT-merged + Halo, step 800) | 83.10% / 73 px | 1 | 16 / 6 | 26 | 63 / 14 |
+| Halo only, from the original Lumine2, step 800 | 82.75% / 80 px | 1 | 0 / 23 | 26 | 62 / 13 |
+| same checkpoint | | 2 | 4 / 16 | 41 | 99 / 15 |
+| same checkpoint | | 3 | 12 / 10 | 36 | 97 / 15 |
+| Halo only, from the original Lumine2, step 700 | not measured on the full split | 1 | 0 / 23 | 25 | 61 / 13 |
 
-Two models with nearly the same held-out score play very differently. The entry and the Halo-only model are 0.35
-points apart in token accuracy. In the game the entry won its fights, 16 kills to 6 deaths, and the Halo-only model
-never got a kill and died 23 times; its step-700 checkpoint did the same in a second game (0 / 23). Both took 26 last
-hits and landed about the same number of Qs, so the Halo-only model farms and aims as well as the entry but does not
-turn fights into kills. At this level the offline score does not predict play in the game, and live games are needed
-to tell such models apart. Caveats: this is one 5-minute game per model, so the live numbers are a small sample;
-judges cannot rerun them; and we have not established the cause of the difference.
+What the games show. Halo SFT alone, from the original Lumine2 (47 minutes on 7 H100), reaches nearly the entry's
+held-out score (82.75% and 80 px against 83.10% and 73 px) and can win fights in the real game: its best game was 12
+kills to 10 deaths, where the original Lumine2 got 0 kills and 25 deaths. But three 5-minute games on that one
+checkpoint ranged from 0 / 23 to 12 / 10. At this sample size live games cannot rank the two trained models, and the
+entry has a single game (16 / 6), which could move as much on a repeat. The Halo-only model is a comparison, not the
+entry, and its weights are not published.
 
 What the numbers say. Before and after: the original Lumine2 gets 69.53% of action tokens right and aims its Q
 skillshot a median 179 px from the labelled target; our model gets 83.10% and 73 px. Most of that gain comes from the
@@ -123,8 +127,8 @@ Why this benchmark: a live game cannot be rerun by a judge, since it needs the g
 the next action against recorded play of held-out sessions needs only the public model and data, runs with one
 command and is deterministic. Its limit is that it measures agreement with the scripted policy, not winning.
 
-Across the first three models the single live games move the same way as the offline score (0 / 25, then 8 / 12,
-then 16 / 6); the Halo-only model is the exception described above.
+All trained models farm and land Qs where the original Lumine2 does not (25 to 41 last hits against 4), which is
+the one live difference large enough to read from so few games.
 
 ## How to reproduce
 
