@@ -133,7 +133,7 @@ Every platform the project ran on, for the whole project. Hours are approximate.
 | Lambda, GH200 (1 GPU, arm64) | Halo 1.3.0: the entry's 800-step run (about 0.75 h), a stopped run on another base (about 0.6 h), smoke tests (about 0.1 h) | about 1.5 h |
 | Lambda, GH200 (1 GPU, arm64) | offline evals: 16 runs of `eval.py` (about 5 h) and about 15 evals inside our own trainer (about 3 h, estimate) | about 8 h |
 | Lambda, GH200 (1 GPU, arm64) | live games against the scripted opponent (35 games) | about 14 h |
-| Runpod, 8x H100 (x86_64) | the tokenless rerun of the eval on 1 H100 (20 min); a second Halo run from the base model on 7 H100, not the entry | pending |
+| Runpod, one pod with 8x H100 (x86_64) | a tokenless rerun of this eval on 1 GPU (20 min); a second Halo 1.3.0 run from the original Lumine2 on 7 GPUs (47 min, 800 steps, not the entry: 82.75% and 80 px), its failed first launch (10 min, no step ran), checkpoint checks and final evals | the whole pod from 05:48 UTC on 14 Dec, about 1.3 h by 07:05, still running then |
 | Hugging Face | hosting: models (about 19 GB each), dataset (about 17 GB), this writeup | - |
 
 Lambda total: about 48 hours on one GPU (wall-clock; overlapping jobs counted twice).
