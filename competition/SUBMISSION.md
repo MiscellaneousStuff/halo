@@ -121,4 +121,4 @@ that recur in every game (`lumine2_1v1/overlap.py`).
 
 ## Acknowledgment
 
-- Rules read and accepted by: <!-- @github-handle, YYYY-MM-DD -->
+- Rules read and accepted by: @MiscellaneousStuff, 2026-12-14
