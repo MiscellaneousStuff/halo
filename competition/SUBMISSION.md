@@ -64,7 +64,8 @@ carry it over, so we copy it from the base into the merged model and list it in 
 this). We have not tested serving the model with vLLM and do not claim it works there.
 
 Training: `whitehalo launch sft lumine2_1v1/halo/stage.yaml -n 1 -- --report_to=none` (about 35 minutes on one GPU),
-then the merge; `bash lumine2_1v1/train_halo.sh` runs both.
+then the merge; `bash lumine2_1v1/train_halo.sh` runs both. Our run was stopped after step 600 and resumed from the
+step-600 adapter to step 800 with an optimizer warm restart (only the adapter had been saved).
 
 How we actually ran it: our GPU host is a Lambda GH200 (arm64) and the Halo 1.3.0 image is x86_64, so we could not use
 the image. The submitted run called Halo's `scripts/training/sft.py` from this checkout directly on the host with the

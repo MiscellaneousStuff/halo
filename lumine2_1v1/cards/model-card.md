@@ -23,11 +23,12 @@ Writeup: https://huggingface.co/spaces/Avaterd/lumine2-1v1-halo-writeup
 a 1v1 mid lane against an enemy Ezreal in League of Legends. Each 200 ms it reads a 1280x720 frame and writes
 Lumine2's action text: a relative mouse move, mouse buttons and keys.
 
-## What is in this repo now
+## What is in this repo
 
-Training is still running. For now the repo holds an interim LoRA adapter, saved at step 400 of 800, in
-`interim-adapter-step400/` (PEFT format, 321 MB). It applies to Avaterd/lumine2-1v1-runT-merged. The final model
-(step 800, merged into the base as a full model) replaces it when the run ends. Its result numbers are pending.
+The root holds the final model: Avaterd/lumine2-1v1-runT-merged with the Halo SFT adapter of step 800 merged in
+(full weights, about 19 GB, with Lumine2's `mtp.*` head in `model-extra-lumine.safetensors`). The folder
+`interim-adapter-step400/` is an earlier snapshot of the same run (LoRA adapter at step 400); it is not the submitted
+model. Result numbers for the final model are pending.
 
 ## Training
 
@@ -40,7 +41,9 @@ Two parts:
    vision tower and merger frozen, loss on the action turns only. AdamW, lr 1e-4 constant, no weight decay, grad clip
    1.0, batch 1 row, 800 steps, seed 0, on split `trainAQ` of
    [Avaterd/lumine2-1v1-halo-rows](https://huggingface.co/datasets/Avaterd/lumine2-1v1-halo-rows) (the action rows
-   with corrected Q-skillshot labels). Merged with Halo's `merge-peft-adapters`.
+   with corrected Q-skillshot labels). Merged with Halo's `merge-peft-adapters`. The run was stopped after step 600
+   and resumed from the step-600 adapter to step 800; only the adapter had been saved, so the optimizer state
+   restarted at the resume.
 
 Config and scripts: `lumine2_1v1/halo/stage.yaml`, `train_halo.sh` in https://github.com/MiscellaneousStuff/halo (branch `work`).
 Hardware: one Lambda GH200 (one H100-class 96 GB GPU, arm64). The Halo image is x86_64, so Halo's
@@ -63,10 +66,8 @@ Reproduce: `bash lumine2_1v1/eval.sh 0`
 Load it as Lumine2 is loaded and prompt it the same way: its Instant-mode system prompt, then one user turn per
 frame. The dataset rows show the exact format.
 
-The final model, with transformers: `AutoModelForImageTextToText.from_pretrained("Avaterd/lumine2-1v1-halo",
-dtype=torch.bfloat16)` and `AutoProcessor` from the same repo. The interim adapter: load
-Avaterd/lumine2-1v1-runT-merged the same way, then
-`PeftModel.from_pretrained(model, "Avaterd/lumine2-1v1-halo", subfolder="interim-adapter-step400")`. Lumine2's multi-token-prediction head (`mtp.*`, not trained here) is in
+With transformers: `AutoModelForImageTextToText.from_pretrained("Avaterd/lumine2-1v1-halo", dtype=torch.bfloat16)`
+and `AutoProcessor` from the same repo. Lumine2's multi-token-prediction head (`mtp.*`, not trained here) is in
 `model-extra-lumine.safetensors`, copied unchanged from the base. Serving with vLLM is not tested.
 
 ## Limits
