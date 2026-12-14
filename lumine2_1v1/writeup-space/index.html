@@ -79,6 +79,15 @@ Lumine2 --own trainer, 4,000 + 1,000 LoRA steps--&gt; runT-merged --Halo 1.3.0 S
 <td>70.7%</td>
 <td>0.7%</td>
 </tr>
+<tr>
+<td>Halo only, from the original Lumine2 (comparison, not the entry)</td>
+<td>82.75%</td>
+<td>80</td>
+<td>37%</td>
+<td>13.8%</td>
+<td>-</td>
+<td>0.6%</td>
+</tr>
 </tbody>
 </table>
 <p>Uncertainty: the eval is deterministic, so the intervals are 95% row-bootstrap intervals (2,000 resamples of the 517
@@ -141,28 +150,43 @@ our model, scored by simple automatic checks. Our model is not worse in any of t
 <p>The sets are small (15 to 20 prompts per area), and the prompt set is our own and is not in the repo, so this check
 cannot be rerun by judges. The original Lumine2 sometimes answers these prompts with game-action tokens or repeats
 itself, which is part of why it scores lower.</p>
-<p>Live play, for illustration only: one 5-minute game each against the same scripted opponent bot, on our game server.
-One game per model is an anecdote, not a measurement, and judges cannot rerun it.</p>
+<p>Fresh items: on 6 recorded sessions that were used neither for training nor as the held-out split (every 6th row:
+284 rows, 4,544 steps), our model scores 80.80% token accuracy and 80 px Q aim against 68.35% and 118 px for the
+original Lumine2. The gain holds: +12.5 points there, +13.6 on the held-out split.</p>
+<p>Row 4 of the table is a comparison run, not the entry: Halo 1.3.0 SFT alone from the original Lumine2, 800 steps,
+47 minutes on 7 H100s. It was measured on H100s as 8 shards on the adapter, merged by counts, so it has no interval
+and no still-step figure. Its weights are not published.</p>
+<p>Live play: one 5-minute game per model against the same scripted opponent bot, on our game server.</p>
 <table>
 <thead>
 <tr>
 <th>one 5-minute game</th>
-<th>LumineResearch/Lumine2</th>
+<th>original Lumine2</th>
 <th>runT-merged</th>
-<th>ours (Halo, step 800)</th>
+<th>ours (the entry)</th>
+<th>Halo only, from the original Lumine2</th>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>held-out token accuracy / Q aim</td>
+<td>69.53% / 179 px</td>
+<td>82.28% / 90 px</td>
+<td>83.10% / 73 px</td>
+<td>82.75% / 80 px</td>
+</tr>
 <tr>
 <td>kills / deaths</td>
 <td>0 / 25</td>
 <td>8 / 12</td>
 <td>16 / 6</td>
+<td>0 / 23</td>
 </tr>
 <tr>
 <td>last hits on minions</td>
 <td>4</td>
 <td>30</td>
+<td>26</td>
 <td>26</td>
 </tr>
 <tr>
@@ -170,9 +194,17 @@ One game per model is an anecdote, not a measurement, and judges cannot rerun it
 <td>13 / 5</td>
 <td>56 / 4</td>
 <td>63 / 14</td>
+<td>62 / 13</td>
 </tr>
 </tbody>
 </table>
+<p>Two models with nearly the same held-out score play very differently. The entry and the Halo-only model are 0.35
+points apart in token accuracy. In the game the entry won its fights, 16 kills to 6 deaths, and the Halo-only model
+never got a kill and died 23 times; its step-700 checkpoint did the same in a second game (0 / 23). Both took 26 last
+hits and landed about the same number of Qs, so the Halo-only model farms and aims as well as the entry but does not
+turn fights into kills. At this level the offline score does not predict play in the game, and live games are needed
+to tell such models apart. Caveats: this is one 5-minute game per model, so the live numbers are a small sample;
+judges cannot rerun them; and we have not established the cause of the difference.</p>
 <p>What the numbers say. Before and after: the original Lumine2 gets 69.53% of action tokens right and aims its Q
 skillshot a median 179 px from the labelled target; our model gets 83.10% and 73 px. Most of that gain comes from the
 stages trained without Halo (82.28%, 90 px). The Halo stage adds 0.82 points of token accuracy, with intervals that do
@@ -183,8 +215,8 @@ offset.</p>
 <p>Why this benchmark: a live game cannot be rerun by a judge, since it needs the game client and a game server. Scoring
 the next action against recorded play of held-out sessions needs only the public model and data, runs with one
 command and is deterministic. Its limit is that it measures agreement with the scripted policy, not winning.</p>
-<p>In the single live games above, kills and deaths move the same way as the offline score (0 / 25, then 8 / 12, then
-16 / 6), but that is one game per model.</p>
+<p>Across the first three models the single live games move the same way as the offline score (0 / 25, then 8 / 12,
+then 16 / 6); the Halo-only model is the exception described above.</p>
 <h2>How to reproduce</h2>
 <ul>
 <li>Eval: <code>bash lumine2_1v1/eval.sh 0</code> (one GPU, 48 GB or more, about 17 minutes per seed, no token).</li>

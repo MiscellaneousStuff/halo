@@ -104,3 +104,14 @@ our model, scored by simple automatic checks. Our model is not worse in any of t
 The sets are small (15 to 20 prompts per area), and the prompt set is our own and is not in the repo, so this check
 cannot be rerun by judges. The original Lumine2 sometimes answers these prompts with game-action tokens or repeats
 itself, which is part of why it scores lower.
+
+### Fresh items and the Halo-only comparison run
+
+Fresh items: on 6 recorded sessions that were used neither for training nor as the held-out split (every 6th row:
+284 rows, 4,544 steps), our model scores 80.80% token accuracy and 80 px Q aim against 68.35% and 118 px for the
+original Lumine2. The gain holds: +12.5 points there, +13.6 on the held-out split.
+
+Row 4 of the table is a comparison run, not the entry: Halo 1.3.0 SFT alone from the original Lumine2, 800 steps,
+47 minutes on 7 H100s. It was measured on H100s as 8 shards on the adapter, merged by counts, so it has no interval
+and no still-step figure. Its weights are not published.
+Its live game and what it shows are in the writeup.

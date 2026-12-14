@@ -30,11 +30,16 @@ sessions s030 and s031 (517 rows, 8,272 steps), never trained on. Q aim: median 
 | LumineResearch/Lumine2 (baseline) | - | 69.53% [69.17, 69.67] | 179 px [133, 223] |
 | Avaterd/lumine2-1v1-runT-merged (start of the Halo stage) | our own trainer | 82.28% [82.02, 82.53] | 90 px [73, 112] |
 | Avaterd/lumine2-1v1-halo (ours) | + Halo 1.3.0, 800 steps | 83.10% [82.84, 83.37] | 73 px [59, 92] |
+| Halo only, from the original Lumine2 (comparison, not the entry) | Halo 1.3.0, 800 steps, 47 min on 7 H100 | 82.75% | 80 px |
 
 - The Halo stage's own gain is row 3 against row 2; the gain over the baseline includes the non-Halo stages.
 - 3 full runs of our model (seeds 0, 1, 2) are bit-identical: the eval is deterministic. Intervals are row-bootstrap
   (2,000 resamples); the split is 2 sessions, so they understate the real uncertainty, and the Q aim intervals of
   rows 2 and 3 overlap.
+- Row 4 is a second run made for comparison: Halo SFT alone from the original Lumine2 (lr 2e-4, effective batch 7),
+  measured on H100s with a sharded eval on the adapter, so no interval; its weights are not published. In one
+  5-minute live game each it got 0 kills / 23 deaths, ours 16 / 6, the original Lumine2 0 / 25: nearly the same
+  held-out score, very different play. One game per model, an anecdote.
 - Independent rerun from a clean clone with no token on one x86_64 H100: 83.12% and 71 px (baseline 69.56%, 178 px).
 
 ## How to reproduce
