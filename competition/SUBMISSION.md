@@ -37,6 +37,9 @@ predicted and the labelled skillshot target. The full split is deterministic, so
 The baseline in the manifest is the original Lumine2. The second row is not a Halo result: it shows what the Halo
 stage started from, so the Halo stage's own gain is the third row against the second.
 
+Pending, to be filled in a later commit (no estimates here): the held-out result of the final step-800 model with
+row-bootstrap confidence intervals; the measured time of the final eval run; a table of short live games.
+
 ## How to reproduce
 
 ```bash
@@ -52,7 +55,7 @@ Nothing is sampled, so temperature and top_p do not apply (equivalent to tempera
 (Lumine2's Instant-mode prompt, thinking budget 0). The full split gives the same numbers for every seed.
 
 Time: about 17 minutes per run (base + ours, full held-out split, one seed) on one GH200 (one H100-class 96 GB GPU),
-so about 51 minutes for 3 seeds, under the 2-hour limit. The time comes from an earlier run of the same eval. If time is short,
+so about 51 minutes for 3 seeds, under the 2-hour limit. The time comes from an earlier run of the same eval; the final run's time is pending. If time is short,
 `bash lumine2_1v1/eval.sh SEED MODEL K` scores every K-th row (picked by the seed) and takes 1/K of the time. The eval
 runs on transformers, not on vLLM.
 
