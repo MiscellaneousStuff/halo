@@ -46,12 +46,13 @@ kill. We count them as similar scenes, not as overlap, and did not remove them.
 
 ## Columns
 
-- `id`: `<session>/<episode>/w<first step>`
+- `id`: `<recording batch>/<session>/<episode>/w<first step>`, e.g. `bulk1/s010/s010-k0/w976`
 - `messages`: JSON. Lumine2's Instant-mode system prompt with the task, then 16 x (user: one image; assistant: the
   action text).
 - `images`: the 16 frames, 1280x720 JPEG.
-- `steps`: JSON, per step: frame index, cursor position, keys, mouse dx/dy, and the enemy champion's screen position
-  (`foe`, null when off screen) for the aim metric.
+- `steps`: JSON, per step: `i` (the recorder's frame index: increasing, not always consecutive), cursor position
+  (1920x1080 screen space), keys, mouse dx/dy, and the enemy champion's screen position (`foe`) for the aim metric.
+  `foe` is filled only where the game state was recorded with the frames: in `heldout`. It is null in `trainAQ`.
 
 Made by `lumine2_1v1/convert.py` from the recorded episodes: windows of 16 steps at stride 16 from each episode's
 start (a shorter tail is dropped). The Q labels are corrected so that a Q press aims where the policy aimed.

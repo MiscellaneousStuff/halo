@@ -23,3 +23,67 @@ Licence: the code in this folder is ours and under Apache-2.0 (`APACHE-2.0.txt` 
 file. The trained model follows its base model's licence, Apache-2.0 (LumineResearch/Lumine2). The prompt files copied
 from Lumine2 are Apache-2.0 (`prompts/README.md`). Our dataset (labels and row format) is Apache-2.0;
 the game imagery in the frames is Riot Games' League of Legends and is not ours.
+
+## Submission details
+
+Detail moved here from `competition/SUBMISSION.md`, which is kept to one page.
+
+Decoding, the same for base and ours and fixed in `eval.py`: teacher-forced greedy argmax over the action tokens.
+Nothing is sampled, so temperature and top_p do not apply (equivalent to temperature 0), and no thinking is generated
+(Lumine2's Instant-mode prompt, thinking budget 0). The full split gives the same numbers for every seed.
+
+Time: about 17 minutes per run (base + ours, full held-out split, one seed) on one GH200 (one H100-class 96 GB GPU),
+so about 51 minutes for 3 seeds, under the 2-hour limit. The final run took 34.5 minutes because a second eval shared the GPU. If time is short,
+`bash lumine2_1v1/eval.sh SEED MODEL K` scores every K-th row (picked by the seed) and takes 1/K of the time. The eval
+runs on transformers, not on vLLM.
+
+Loading and serving the model: `AutoModelForImageTextToText.from_pretrained("Avaterd/lumine2-1v1-halo",
+dtype=torch.bfloat16)` with `AutoProcessor` from the same repo (architecture Qwen3_5ForConditionalGeneration), prompted
+as `eval.py` does: Lumine2's system prompt, then one user turn per frame. Lumine2 keeps its multi-token-prediction head
+(15 `mtp.*` tensors, not trained here) in a separate file, `model-extra-lumine.safetensors`; Halo's merge does not
+carry it over, so we copy it from the base into the merged model and list it in the weight index (`train_halo.sh` does
+this). We have not tested serving the model with vLLM and do not claim it works there.
+
+Training: `whitehalo launch sft lumine2_1v1/halo/stage.yaml -n 1 -- --report_to=none` (about 35 minutes on one GPU),
+then the merge; `bash lumine2_1v1/train_halo.sh` runs both. Our run was stopped after step 600 and resumed from the
+step-600 adapter to step 800 with an optimizer warm restart (only the adapter had been saved).
+
+How we actually ran it: our GPU host is a Lambda GH200 (arm64) and the Halo 1.3.0 image is x86_64, so we could not use
+the image. The submitted run called Halo's `scripts/training/sft.py` from this checkout directly on the host with the
+same config keys and `--report_to=none`, on torch 2.12, with a ten-line shim that restores one private torch name
+Halo 1.3.0 imports. The `whitehalo launch` line above is the equivalent for the image; we have not been able to test
+it on our hardware.
+
+### Reproducibility
+
+What a judge can rerun:
+
+- The eval: `bash lumine2_1v1/eval.sh 0` from a clean clone with no token. It uses public models and the public
+  held-out split (517 rows from 2 sessions) and needs no game server. It is teacher-forced greedy argmax, so it is
+  deterministic: every seed gives the same numbers. We report seed 0 with row-bootstrap intervals
+  (`python lumine2_1v1/boot_ci.py DUMP base model` on the eval's `--dump` file).
+- The training: `bash lumine2_1v1/train_halo.sh` with `lumine2_1v1/halo/stage.yaml` (Halo 1.3.0 SFT, 800 steps, LoRA
+  r 64, lr 1e-4, seed 0), from the public base Avaterd/lumine2-1v1-runT-merged and the public `trainAQ` rows.
+
+Limits we know of:
+
+- Only the last stage is Halo. The base of that stage was trained outside Halo; its weights are public, its training
+  code and its thought rows are not in this repo.
+- We ran Halo 1.3.0 from source on an arm64 GH200 with a small torch shim, not through the official image and
+  launcher. The path on the public x86_64 image is untested by us.
+- The run was stopped at step 600 and resumed to 800 with the optimizer state reset.
+- Train / held-out overlap: 0 shared sessions, 0 identical frames (SHA-1). 132 of 8,272 held-out frames (1.60%, in 73
+  of 517 rows) are within RMS < 3 grey levels of a training frame at 64x36 (a pixel difference, not a hash); they are
+  similar scenes from different recorded games, kept in the eval and disclosed here (`lumine2_1v1/overlap.py`).
+- Live-game results need the game client and a server and cannot be rerun by judges. Any game clip is illustrative only.
+
+### One live game per model
+
+Live play, for illustration only: one 5-minute game each against the same scripted opponent bot, on our game server.
+One game per model is an anecdote, not a measurement, and judges cannot rerun it.
+
+| one 5-minute game | LumineResearch/Lumine2 | runT-merged | ours (Halo, step 800) |
+|---|---|---|---|
+| kills / deaths | 0 / 25 | 8 / 12 | 16 / 6 |
+| last hits on minions | 4 | 30 | 26 |
+| Q casts / Q hits on the enemy champion | 13 / 5 | 56 / 4 | 63 / 14 |
