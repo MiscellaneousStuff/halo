@@ -148,7 +148,7 @@ final_review: true
 #   3. Upload the archive to a Hugging Face repository, public by your final submission, and list its
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
-trajectories: []
+trajectories: ["trajectories.tar.gz"]
 builds_on: ["LumineResearch/Lumine2", "whitecircle/halo 1.3.0"]       # Lumine2 (Apache-2.0): base model, action format, chat template, system prompt. Halo 1.3.0: training and merge
 writeup: "https://huggingface.co/spaces/Avaterd/lumine2-1v1-halo-writeup"         # HF Space, private until the final submission
                     # without signing in. Required with final_review: true. Keep it online until results
